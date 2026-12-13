@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="NEON SWARM: CORE SURVIVOR — 60 FPS neon cyber-arena auto-shooter roguelite. Evolve 6 weapons, survive boss waves, and upgrade your Cyber-Core!">
+  <title>NEON SWARM: CORE SURVIVOR</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas" aria-label="NEON SWARM: CORE SURVIVOR"></canvas>
+
+    <!-- Top XP Progress Bar -->
+    <div id="xpBarWrap" class="xp-bar-wrap hidden" aria-hidden="true">
+      <div id="xpBarFill" class="xp-bar-fill"></div>
+      <div id="xpBarLabel" class="xp-bar-label">LV 1</div>
+    </div>
+
+    <!-- Active Gameplay HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-left">
+        <div class="hud-vital-card">
+          <div class="hud-lv-badge" id="hudLevel">LV 1</div>
+          <div class="hud-bars">
+            <div class="hp-bar-track">
+              <div class="hp-bar-fill" id="hudHpFill"></div>
+              <span class="hp-bar-text" id="hudHpText">100 / 100</span>
+            </div>
+            <div class="shield-row" id="hudShieldRow"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-timer-box">
+          <span class="hud-timer" id="hudTimer">00:00</span>
+          <span class="hud-wave" id="hudWave">WAVE 1</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-stat-pill" title="Kills">
+          <span class="stat-icon stat-kills">✦</span>
+          <span id="hudKills">0</span>
+        </div>
+        <div class="hud-stat-pill shard-pill" title="Neon Shards">
+          <span class="stat-icon stat-shards">◆</span>
+          <span id="hudShards">0</span>
+        </div>
+        <button id="btnMouseFollow" class="icon-pill" type="button" title="Mouse Follow (F)" aria-pressed="false">
+          <span class="pill-ico">◎</span>
+          <span class="pill-txt" id="txtMouseFollow">FOLLOW</span>
+        </button>
+        <button id="btnMusic" class="icon-pill active" type="button" title="Synthwave Bassline">♫</button>
+        <button id="btnMute" class="icon-pill" type="button" title="Sound (M)">🔊</button>
+        <button id="btnLangHud" class="icon-pill lang-pill" type="button" title="Language">EN</button>
+        <button id="btnPause" class="icon-pill" type="button" title="Pause (P)">⏸</button>
+      </div>
+    </header>
+
+    <!-- Boss Health Banner -->
+    <div id="bossHud" class="boss-hud hidden">
+      <div class="boss-title-row">
+        <span class="boss-badge" id="bossBadge">REACTOR BOSS</span>
+        <span class="boss-hp-num" id="bossHpText">100%</span>
+      </div>
+      <div class="boss-bar-track">
+        <div class="boss-bar-fill" id="bossHpFill"></div>
+      </div>
+    </div>
+
+    <!-- Boss / Milestone Alert Toast -->
+    <div id="alertBanner" class="alert-banner hidden" role="status" aria-live="polite"></div>
+
+    <!-- Bottom Equipped Weapons & Passives Dock -->
+    <footer id="loadoutDock" class="loadout-dock hidden">
+      <div id="weaponSlots" class="weapon-slots"></div>
+      <div id="passiveChips" class="passive-chips"></div>
+    </footer>
+
+    <!-- Title Screen Overlay -->
+    <section id="titleOverlay" class="overlay title-overlay">
+      <div class="top-corner-bar">
+        <button id="btnTitleMusic" class="icon-pill active" type="button" title="Music">♫</button>
+        <button id="btnTitleMute" class="icon-pill" type="button" title="Sound">🔊</button>
+        <button id="btnLangTitle" class="icon-pill lang-pill" type="button" title="Language">EN</button>
+      </div>
+
+      <div class="title-card">
+        <div class="title-kicker" id="txtTitleKicker">AUTO-SHOOTER CYBER ARENA</div>
+        <h1 class="game-title" id="txtGameTitle">NEON SWARM</h1>
+        <div class="game-subtitle" id="txtGameSubtitle">CORE SURVIVOR</div>
+
+        <div class="title-records">
+          <div class="rec-chip">
+            <span class="rec-label" id="lblBestTime">BEST TIME</span>
+            <span class="rec-val" id="valBestTime">00:00</span>
+          </div>
+          <div class="rec-chip">
+            <span class="rec-label" id="lblBestKills">BEST KILLS</span>
+            <span class="rec-val" id="valBestKills">0</span>
+          </div>
+          <div class="rec-chip shard-rec">
+            <span class="rec-label" id="lblShardBank">SHARDS</span>
+            <span class="rec-val" id="valShardBank">◆ 0</span>
+          </div>
+        </div>
+
+        <div class="title-actions">
+          <button id="btnPlay" class="btn btn-primary btn-lg" type="button">DEPLOY CORE</button>
+          <button id="btnOpenLabTitle" class="btn btn-secondary btn-lg" type="button">
+            <span id="txtCoreLabBtn">CORE LAB</span>
+            <span id="labAffordDot" class="afford-dot hidden">!</span>
+          </button>
+        </div>
+
+        <div class="controls-strip" id="txtControlsHint">
+          WASD / ARROWS · MOUSE FOLLOW (F) · AUTO-FIRE · TOUCH JOYSTICK
+        </div>
+      </div>
+    </section>
+
+    <!-- Level-Up Upgrade Selection Modal -->
+    <section id="levelUpOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card levelup-card">
+        <div class="modal-kicker" id="txtLevelUpKicker">SYSTEM OVERCLOCK</div>
+        <h2 class="modal-title" id="txtLevelUpTitle">LEVEL UP!</h2>
+        <p class="modal-sub" id="txtLevelUpSub">Choose 1 synergistic module</p>
+        <div id="upgradeCards" class="upgrade-grid"></div>
+        <div class="levelup-footer">
+          <button id="btnReroll" class="btn btn-outline" type="button">REROLL (1 FREE)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Golden Jackpot Chest Modal -->
+    <section id="jackpotOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card jackpot-card">
+        <div class="modal-kicker gold-kicker" id="txtJackpotKicker">REACTOR CORE BREACHED</div>
+        <h2 class="modal-title gold-title" id="txtJackpotTitle">GOLDEN JACKPOT!</h2>
+        <div id="jackpotList" class="jackpot-list"></div>
+        <button id="btnJackpotClaim" class="btn btn-gold btn-lg" type="button">CLAIM &amp; RESUME</button>
+      </div>
+    </section>
+
+    <!-- Core Lab Meta-Progression Modal -->
+    <section id="labOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card lab-card">
+        <div class="lab-header">
+          <div>
+            <div class="modal-kicker" id="txtLabKicker">PERMANENT META-UPGRADES</div>
+            <h2 class="modal-title" id="txtLabTitle">CORE LAB</h2>
+          </div>
+          <div class="lab-balance">
+            <span class="stat-shards">◆</span>
+            <span id="labShardCount">0</span>
+          </div>
+        </div>
+        <div id="labList" class="lab-list"></div>
+        <div class="lab-footer">
+          <button id="btnLabBack" class="btn btn-outline" type="button">BACK</button>
+          <button id="btnLabDeploy" class="btn btn-primary" type="button">DEPLOY CORE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pause Modal -->
+    <section id="pauseOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card pause-card">
+        <div class="modal-kicker" id="txtPauseKicker">SIMULATION PAUSED</div>
+        <h2 class="modal-title" id="txtPauseTitle">PAUSED</h2>
+        <div class="pause-toggles">
+          <button id="btnPauseFollow" class="btn btn-outline btn-sm" type="button">MOUSE FOLLOW: OFF</button>
+          <button id="btnPauseMusic" class="btn btn-outline btn-sm" type="button">SYNTHWAVE: ON</button>
+          <button id="btnPauseMute" class="btn btn-outline btn-sm" type="button">SOUND: ON</button>
+        </div>
+        <div class="pause-actions">
+          <button id="btnResume" class="btn btn-primary btn-lg" type="button">RESUME</button>
+          <button id="btnPauseRestart" class="btn btn-secondary" type="button">RESTART RUN</button>
+          <button id="btnPauseMenu" class="btn btn-outline" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Over Modal -->
+    <section id="gameOverOverlay" class="overlay hidden" role="dialog" aria-modal="true">
+      <div class="modal-card gameover-card">
+        <div class="modal-kicker danger-kicker" id="txtGameOverKicker">CORE INTEGRITY LOST</div>
+        <h2 class="modal-title" id="txtGameOverTitle">RUN COMPLETE</h2>
+        <div id="newRecordBadge" class="record-badge hidden">★ NEW RECORD!</div>
+
+        <button id="btnReviveAd" class="btn btn-revive btn-lg" type="button">
+          <span class="ad-tag">AD</span>
+          <span id="txtReviveBtn">FREE REVIVE + EMP SHOCKWAVE</span>
+        </button>
+
+        <div class="summary-grid">
+          <div class="sum-box">
+            <span class="sum-label" id="lblRunTime">SURVIVED</span>
+            <span class="sum-val" id="valRunTime">00:00</span>
+          </div>
+          <div class="sum-box">
+            <span class="sum-label" id="lblRunKills">KILLS</span>
+            <span class="sum-val" id="valRunKills">0</span>
+          </div>
+          <div class="sum-box">
+            <span class="sum-label" id="lblRunLevel">LEVEL</span>
+            <span class="sum-val" id="valRunLevel">1</span>
+          </div>
+          <div class="sum-box shard-box">
+            <span class="sum-label" id="lblRunShards">SHARDS EARNED</span>
+            <span class="sum-val" id="valRunShards">+0</span>
+          </div>
+        </div>
+
+        <button id="btnDoubleShards" class="btn btn-gold" type="button">
+          <span class="ad-tag dark-tag">AD</span>
+          <span id="txtDoubleShards">DOUBLE RUN SHARDS (2×)</span>
+        </button>
+
+        <div class="gameover-actions">
+          <button id="btnOpenLabOver" class="btn btn-secondary" type="button">
+            <span id="txtLabOverBtn">CORE LAB</span>
+            <span id="valOverBank" class="inline-bank">◆ 0</span>
+          </button>
+          <button id="btnRestart" class="btn btn-primary" type="button">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="sdk.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
